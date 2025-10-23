@@ -1,0 +1,43 @@
+<div class="stock-management">
+  <h2>Gestão de Estoque</h2>
+
+  <button (click)="goBack()">Voltar</button>
+
+  <div class="alert" *ngIf="alertMessage">{{ alertMessage }}</div>
+
+  <div class="product-list">
+    <h3>Produtos (ordenados alfabeticamente)</h3>
+    <ul>
+      <li *ngFor="let product of products" (click)="selectProduct(product)" [class.selected]="selectedProduct?.id === product.id">
+        <strong>{{ product.name }}</strong> - Estoque: {{ product.stock }} {{ product.unit }}
+        <span *ngIf="product.stock <= product.minStock" class="low-stock"> (Estoque Baixo)</span>
+      </li>
+    </ul>
+  </div>
+
+  <div *ngIf="selectedProduct" class="movement-form">
+    <h3>Registrar Movimentação - {{ selectedProduct.name }}</h3>
+    <form (ngSubmit)="registerMovement()">
+      <div class="form-group">
+        <label>Tipo de Movimentação:</label>
+        <select [(ngModel)]="movementType" name="movementType">
+          <option value="entrada">Entrada</option>
+          <option value="saida">Saída</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quantidade:</label>
+        <input type="number" [(ngModel)]="quantity" name="quantity" min="1" required>
+      </div>
+      <div class="form-group">
+        <label>Data:</label>
+        <input type="date" [(ngModel)]="movementDate" name="movementDate" required>
+      </div>
+      <div class="form-group">
+        <label>Motivo:</label>
+        <textarea [(ngModel)]="reason" name="reason" required></textarea>
+      </div>
+      <button type="submit">Registrar Movimentação</button>
+    </form>
+  </div>
+</div>
