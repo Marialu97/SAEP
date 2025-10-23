@@ -40,4 +40,13 @@
       <button type="submit">Registrar Movimentação</button>
     </form>
   </div>
+
+  <div class="movement-history">
+    <h3>Histórico de Movimentações</h3>
+    <ul>
+      <li *ngFor="let movement of movements">
+        <strong>{{ movement.type === 'entrada' ? 'Entrada' : 'Saída' }}</strong> de {{ movement.quantity }} unidades do produto "{{ getProductName(movement.productId) }}" em {{ movement.date }} por {{ movement.user }} - Motivo: {{ movement.reason }}
+      </li>
+    </ul>
+  </div>
 </div>

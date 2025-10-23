@@ -32,4 +32,8 @@ export class LoginComponent {
       this.errorMessage = 'Erro ao conectar ao servidor';
     });
   }
+
+  goToRegister() {
+    this.router.navigate(['/register']);
+  }
 }

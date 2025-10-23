@@ -15,6 +15,16 @@ interface Product {
   variations: any[];
 }
 
+interface Movement {
+  id?: number;
+  productId: number;
+  type: string;
+  quantity: number;
+  date: string;
+  user: string;
+  reason: string;
+}
+
 @Component({
   selector: 'app-prod-reg',
   standalone: true,
@@ -37,6 +47,11 @@ export class ProdRegComponent implements OnInit {
     unit: 'unidade',
     variations: []
   };
+  showMovementForm: boolean = false;
+  movementType: string = 'entrada';
+  movementQuantity: number = 0;
+  movementDate: string = new Date().toISOString().split('T')[0];
+  movementReason: string = '';
 
   constructor(private http: HttpClient, private router: Router) {}
 
@@ -101,6 +116,51 @@ export class ProdRegComponent implements OnInit {
 
   cancelForm() {
     this.showForm = false;
+  }
+
+  showMovementFormForProduct(product: Product) {
+    this.editingProduct = product;
+    this.showMovementForm = true;
+    this.movementType = 'entrada';
+    this.movementQuantity = 0;
+    this.movementDate = new Date().toISOString().split('T')[0];
+    this.movementReason = '';
+  }
+
+  registerMovement() {
+    if (!this.editingProduct || this.movementQuantity <= 0) {
+      alert('Selecione um produto e informe uma quantidade válida.');
+      return;
+    }
+
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    const movement: Movement = {
+      productId: this.editingProduct.id!,
+      type: this.movementType,
+      quantity: this.movementQuantity,
+      date: this.movementDate,
+      user: currentUser.username,
+      reason: this.movementReason
+    };
+
+    // Register movement
+    this.http.post('http://localhost:3009/movements', movement).subscribe(() => {
+      // Update product stock
+      const newStock = this.movementType === 'entrada' ?
+        this.editingProduct!.stock + this.movementQuantity :
+        this.editingProduct!.stock - this.movementQuantity;
+
+      this.http.patch(`http://localhost:3009/products/${this.editingProduct!.id}`, { stock: newStock }).subscribe(() => {
+        this.loadProducts();
+        this.showMovementForm = false;
+        this.editingProduct = null;
+      });
+    });
+  }
+
+  cancelMovementForm() {
+    this.showMovementForm = false;
+    this.editingProduct = null;
   }
 
   goBack() {

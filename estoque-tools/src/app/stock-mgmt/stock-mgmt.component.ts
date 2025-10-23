@@ -34,6 +34,7 @@ interface Movement {
 })
 export class StockMgmtComponent implements OnInit {
   products: Product[] = [];
+  movements: Movement[] = [];
   selectedProduct: Product | null = null;
   movementType: string = 'entrada';
   quantity: number = 0;
@@ -45,11 +46,18 @@ export class StockMgmtComponent implements OnInit {
 
   ngOnInit() {
     this.loadProducts();
+    this.loadMovements();
   }
 
   loadProducts() {
     this.http.get<Product[]>('http://localhost:3009/products').subscribe(products => {
       this.products = products.sort((a, b) => a.name.localeCompare(b.name));
+    });
+  }
+
+  loadMovements() {
+    this.http.get<Movement[]>('http://localhost:3009/movements').subscribe(movements => {
+      this.movements = movements.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     });
   }
 
@@ -83,6 +91,7 @@ export class StockMgmtComponent implements OnInit {
 
       this.http.patch(`http://localhost:3009/products/${this.selectedProduct!.id}`, { stock: newStock }).subscribe(() => {
         this.loadProducts();
+        this.loadMovements();
         this.selectedProduct = null;
         this.quantity = 0;
         this.reason = '';
@@ -93,6 +102,11 @@ export class StockMgmtComponent implements OnInit {
         }
       });
     });
+  }
+
+  getProductName(id: number): string {
+    const product = this.products.find(p => p.id === id);
+    return product ? product.name : 'Produto não encontrado';
   }
 
   goBack() {

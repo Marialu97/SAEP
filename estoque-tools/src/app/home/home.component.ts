@@ -35,6 +35,4 @@ export class HomeComponent implements OnInit {
   navigateToStock() {
     this.router.navigate(['/stock']);
   }
-
-
 }
